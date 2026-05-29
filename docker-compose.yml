@@ -1,0 +1,69 @@
+# =============================================================================
+# Docker Compose do Centimeter-X
+#
+# Uso padrão (H2 em arquivo, sem dependências externas):
+#   docker compose up --build
+#
+# Com PostgreSQL (perfil "postgres"):
+#   docker compose --profile postgres up --build
+#
+# Defina JWT_SECRET (>= 64 chars) e NASA_API_KEY no ambiente ou em um arquivo .env.
+# =============================================================================
+
+services:
+  api:
+    build: .
+    image: centimeter-x-api:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao-com-no-minimo-64-caracteres-aleatorios-abc}
+      NASA_API_KEY: ${NASA_API_KEY:-DEMO_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      SEED_ENABLED: "true"
+    volumes:
+      - cx-data:/app/data
+    restart: unless-stopped
+
+  # Sobe a API conectada ao PostgreSQL (perfil "postgres").
+  api-postgres:
+    profiles: ["postgres"]
+    build: .
+    image: centimeter-x-api:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SERVER_PORT: 8080
+      DATABASE_URL: jdbc:postgresql://postgres:5432/centimeterx
+      DATABASE_USER: centimeterx
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-centimeterx}
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-em-producao-com-no-minimo-64-caracteres-aleatorios-abc}
+      NASA_API_KEY: ${NASA_API_KEY:-DEMO_KEY}
+      SEED_ENABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: centimeterx
+      POSTGRES_USER: centimeterx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-centimeterx}
+    ports:
+      - "5432:5432"
+    volumes:
+      - cx-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U centimeterx -d centimeterx"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  cx-data:
+  cx-pg:

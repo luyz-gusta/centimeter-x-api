@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging do Centimeter-X.
+  - Perfis default/h2/postgres: console legível para desenvolvimento.
+  - Perfil "json": logs estruturados (logstash-logback-encoder) para produção,
+    com correlationId/userId via MDC e masking de campos sensíveis.
+  Atende Cybersecurity (não vazar PII/segredos) e Observabilidade (correlação).
+-->
+<configuration>
+
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="centimeter-x-api"/>
+
+    <!-- Console legível (desenvolvimento) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{correlationId:-}] [%X{userId:-}] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- JSON estruturado (produção / agregadores de log) -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>correlationId</includeMdcKeyName>
+            <includeMdcKeyName>userId</includeMdcKeyName>
+            <customFields>{"app":"${appName}"}</customFields>
+            <!-- Mascara tokens, senhas e Authorization que porventura cheguem à mensagem -->
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <valueMask>
+                    <value>(?i)(Bearer\s+)[A-Za-z0-9._\-]+</value>
+                    <mask>$1***</mask>
+                </valueMask>
+                <valueMask>
+                    <value>(?i)("?(password|senha|refreshToken|accessToken|token|secret)"?\s*[:=]\s*")[^"]*(")</value>
+                    <mask>$1***$3</mask>
+                </valueMask>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+
+    <springProfile name="json">
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="!json">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+</configuration>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contrato do Web Service SOAP do Centimeter-X (contract-first).
+  As classes Java (JAXB) são geradas deste XSD no build (jaxb2-maven-plugin)
+  no pacote com.fiap.centimeterx.soap.generated.
+
+  Operações:
+   - GetBaseStation       : consulta uma estação-base por código IGS.
+   - ListBaseStations     : lista estações-base (reforço de consulta).
+   - ComputeCorrection    : processa e PERSISTE uma sessão de correção GNSS,
+                            compartilhando a mesma regra de negócio da rota REST
+                            POST /rovers/{id}/sessions.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://centimeterx.fiap.com/soap"
+           targetNamespace="http://centimeterx.fiap.com/soap"
+           elementFormDefault="qualified">
+
+    <!-- ===================== Tipos compartilhados ===================== -->
+
+    <xs:complexType name="baseStationType">
+        <xs:sequence>
+            <xs:element name="id" type="xs:string"/>
+            <xs:element name="code" type="xs:string"/>
+            <xs:element name="name" type="xs:string"/>
+            <xs:element name="latitude" type="xs:double"/>
+            <xs:element name="longitude" type="xs:double"/>
+            <xs:element name="online" type="xs:boolean"/>
+            <xs:element name="constellation" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="lastProductUpdate" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="correctionResultType">
+        <xs:sequence>
+            <xs:element name="sessionId" type="xs:string"/>
+            <xs:element name="roverId" type="xs:string"/>
+            <xs:element name="baseStationId" type="xs:string"/>
+            <xs:element name="baseStationCode" type="xs:string"/>
+            <xs:element name="constellation" type="xs:string"/>
+            <xs:element name="fixStatus" type="xs:string"/>
+            <xs:element name="horizontalAccuracyCm" type="xs:double"/>
+            <xs:element name="verticalAccuracyCm" type="xs:double"/>
+            <xs:element name="satellitesUsed" type="xs:int"/>
+            <xs:element name="correctionSource" type="xs:string"/>
+            <xs:element name="startedAt" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ===================== GetBaseStation ===================== -->
+
+    <xs:element name="GetBaseStationRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="code" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="GetBaseStationResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="baseStation" type="tns:baseStationType"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===================== ListBaseStations ===================== -->
+
+    <xs:element name="ListBaseStationsRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="onlineOnly" type="xs:boolean" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ListBaseStationsResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="baseStation" type="tns:baseStationType" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===================== ComputeCorrection ===================== -->
+
+    <xs:element name="ComputeCorrectionRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="roverId" type="xs:string"/>
+                <xs:element name="latitude" type="xs:double" minOccurs="0"/>
+                <xs:element name="longitude" type="xs:double" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="ComputeCorrectionResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="session" type="tns:correctionResultType"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
