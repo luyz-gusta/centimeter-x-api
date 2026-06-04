@@ -2,9 +2,9 @@
 
 Plataforma SOA que entrega **correção de posicionamento GNSS de precisão centimétrica** para
 equipamentos de campo (tratores agrícolas, drones, veículos autônomos e topografia). O backend
-recebe a posição aproximada de um *rover* vinda do GPS comum, associa o rover a uma estação-base
+recebe a posição aproximada de um _rover_ vinda do GPS comum, associa o rover a uma estação-base
 GNSS (estações IGS reais), aplica uma correção usando produtos GNSS e dados de **clima espacial da
-NASA**, e devolve a posição com acurácia em centímetros, além do status do *fix*. Também registra
+NASA**, e devolve a posição com acurácia em centímetros, além do status do _fix_. Também registra
 ocorrências de campo (foto + GPS) e fornece um dashboard.
 
 Projeto da **Global Solution FIAP 2026.1**, tema **Space Connect**, disciplina de SOA. A mesma regra
@@ -39,23 +39,23 @@ operação segura de máquinas autônomas e serviços urbanos. A solução se re
 
 ## Stack
 
-| Item | Tecnologia |
-|---|---|
-| Linguagem | Java 21 |
-| Framework | Spring Boot 3.3.5 (sobre Tomcat) |
-| REST | spring-boot-starter-web + Bean Validation |
-| SOAP | Spring-WS (contract-first via XSD), wsdl4j, JAXB |
-| Persistência | Spring Data JPA |
-| Banco padrão | H2 (arquivo) · alternativo PostgreSQL (perfil `postgres`) |
-| Migrações | Flyway (DDL portável H2/PostgreSQL) |
-| Segurança | Spring Security + JWT (jjwt 0.12.6) + BCrypt |
-| Rate limit | Bucket4j |
-| Documentação | springdoc-openapi (Swagger UI) + WSDL |
-| Logs | SLF4J + Logback (JSON com logstash-encoder no perfil `json`) |
-| Seed | net.datafaker |
-| Observabilidade | Spring Boot Actuator |
-| Integração externa | NASA DONKI (clima espacial) via RestClient |
-| Testes | JUnit 5, MockMvc, spring-ws-test |
+| Item               | Tecnologia                                                   |
+| ------------------ | ------------------------------------------------------------ |
+| Linguagem          | Java 21                                                      |
+| Framework          | Spring Boot 3.3.5 (sobre Tomcat)                             |
+| REST               | spring-boot-starter-web + Bean Validation                    |
+| SOAP               | Spring-WS (contract-first via XSD), wsdl4j, JAXB             |
+| Persistência       | Spring Data JPA                                              |
+| Banco padrão       | H2 (arquivo) · alternativo PostgreSQL (perfil `postgres`)    |
+| Migrações          | Flyway (DDL portável H2/PostgreSQL)                          |
+| Segurança          | Spring Security + JWT (jjwt 0.12.6) + BCrypt                 |
+| Rate limit         | Bucket4j                                                     |
+| Documentação       | springdoc-openapi (Swagger UI) + WSDL                        |
+| Logs               | SLF4J + Logback (JSON com logstash-encoder no perfil `json`) |
+| Seed               | net.datafaker                                                |
+| Observabilidade    | Spring Boot Actuator                                         |
+| Integração externa | NASA DONKI (clima espacial) via RestClient                   |
+| Testes             | JUnit 5, MockMvc, spring-ws-test                             |
 
 ## Como rodar
 
@@ -113,9 +113,9 @@ produto GNSS, upload multipart com validação de magic bytes, e consumo do Web 
 Criadas pelo `DataSeeder` quando `app.seed.enabled=true` (padrão). A senha vem de
 `app.seed.demo-password` (padrão `Centimeter@2026`, ajustável por variável de ambiente).
 
-| Papel | E-mail | Senha |
-|---|---|---|
-| ADMIN | `admin@centimeterx.com` | `Centimeter@2026` |
+| Papel           | E-mail                     | Senha             |
+| --------------- | -------------------------- | ----------------- |
+| ADMIN           | `admin@centimeterx.com`    | `Centimeter@2026` |
 | USER (operador) | `operador@centimeterx.com` | `Centimeter@2026` |
 
 Exemplo de login:
@@ -132,21 +132,21 @@ Prefixo `/api/v1`. CRUD completo de **Rover** (entidade principal) e mais 11 gru
 exemplos de requisição/resposta e códigos em [`docs/api-rest.md`](docs/api-rest.md), no contrato
 [`../docs/contrato-api-centimeter.md`](../docs/contrato-api-centimeter.md) e no Swagger UI.
 
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/auth/register` | Cria usuário |
-| POST | `/auth/login` | Autentica (access + refresh) |
-| POST | `/auth/refresh` | Renova o access token (rotaciona o refresh) |
-| POST | `/auth/logout` | Revoga o refresh token |
-| GET | `/me` | Dados do usuário logado |
-| GET/POST/PUT/DELETE | `/rovers`, `/rovers/{id}` | CRUD de rovers (anti-IDOR) |
-| GET | `/base-stations`, `/base-stations/{id}` | Catálogo de estações IGS |
-| POST | `/rovers/{id}/sessions` | Inicia sessão de correção |
-| GET | `/sessions`, `/sessions/{id}` | Histórico/status de sessões |
-| POST | `/occurrences` | Registra ocorrência (multipart: GPS + foto) |
-| GET | `/occurrences`, `/occurrences/{id}/photo` | Histórico e foto da ocorrência |
-| GET | `/dashboard` | Resumo da tela inicial |
-| POST | `/admin/base-stations`, `/admin/gnss/ingest` | Operações de ADMIN |
+| Método              | Rota                                         | Descrição                                   |
+| ------------------- | -------------------------------------------- | ------------------------------------------- |
+| POST                | `/auth/register`                             | Cria usuário                                |
+| POST                | `/auth/login`                                | Autentica (access + refresh)                |
+| POST                | `/auth/refresh`                              | Renova o access token (rotaciona o refresh) |
+| POST                | `/auth/logout`                               | Revoga o refresh token                      |
+| GET                 | `/me`                                        | Dados do usuário logado                     |
+| GET/POST/PUT/DELETE | `/rovers`, `/rovers/{id}`                    | CRUD de rovers (anti-IDOR)                  |
+| GET                 | `/base-stations`, `/base-stations/{id}`      | Catálogo de estações IGS                    |
+| POST                | `/rovers/{id}/sessions`                      | Inicia sessão de correção                   |
+| GET                 | `/sessions`, `/sessions/{id}`                | Histórico/status de sessões                 |
+| POST                | `/occurrences`                               | Registra ocorrência (multipart: GPS + foto) |
+| GET                 | `/occurrences`, `/occurrences/{id}/photo`    | Histórico e foto da ocorrência              |
+| GET                 | `/dashboard`                                 | Resumo da tela inicial                      |
+| POST                | `/admin/base-stations`, `/admin/gnss/ingest` | Operações de ADMIN                          |
 
 ## Web Service SOAP
 
@@ -164,7 +164,7 @@ Exemplos de envelope e instruções de teste no SoapUI em [`docs/api-soap.md`](d
 1. **REST ↔ SOAP (interna):** `POST /rovers/{id}/sessions` (REST) e `ComputeCorrection` (SOAP)
    convergem no **mesmo** `CorrectionService`. Uma sessão criada via SOAP é consultável via REST.
 2. **Serviço externo (NASA):** ao computar uma sessão, o `NasaSpaceWeatherClient` consulta a API
-   pública **NASA DONKI** (tempestades geomagnéticas, índice Kp) com timeout, cache e *fallback*
+   pública **NASA DONKI** (tempestades geomagnéticas, índice Kp) com timeout, cache e _fallback_
    gracioso. A atividade geomagnética influencia a acurácia simulada (mais atividade degrada).
 
 Princípios SOA aplicados: baixo acoplamento (borda fina REST/SOAP delegando ao service),
@@ -184,9 +184,9 @@ Demonstrados no pacote `infra/correction`:
   `BroadcastCorrectionStrategy`) só declaram o que muda por fonte.
 - **Polimorfismo:** [`CorrectionStrategyResolver`](src/main/java/com/fiap/centimeterx/infra/correction/CorrectionStrategyResolver.java)
   escolhe a estratégia pela fonte do produto em tempo de execução, sem `if`/`switch` por tipo; o
-  `BroadcastCorrectionStrategy` ainda sobrescreve o melhor *fix* possível.
+  `BroadcastCorrectionStrategy` ainda sobrescreve o melhor _fix_ possível.
 - **Encapsulamento:** entidades JPA com campos privados e acesso controlado; o `passwordHash` nunca
-  é exposto; `CorrectionContext`/`CorrectionResult` são *records* imutáveis.
+  é exposto; `CorrectionContext`/`CorrectionResult` são _records_ imutáveis.
 
 ## Segurança (Cybersecurity)
 
@@ -228,8 +228,10 @@ Modelo de ameaças (STRIDE), mapeamento OWASP Top 10 e os pilares do briefing de
 
 ## Equipe
 
-| Nome | RM |
-|---|---|
-| _preencher_ | _preencher_ |
-| _preencher_ | _preencher_ |
-| _preencher_ | _preencher_ |
+| Nome                           | RM     |
+| ------------------------------ | ------ |
+| Rafael Duarte de Freitas       | 558644 |
+| Rafael Gaspar Bragança Martins | 557228 |
+| Luiz Gustavo da Silva          | 558358 |
+| Pedro Almeida e Camacho        | 556831 |
+| Renan Dias Utida               | 558540 |
