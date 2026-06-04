@@ -16,6 +16,8 @@ public record RoverDetailDTO(
         RoverStatus status,
         BaseStationRefDTO baseStation,
         Double lastAccuracyCm,
+        Double latitude,
+        Double longitude,
         OffsetDateTime createdAt
 ) {
 }

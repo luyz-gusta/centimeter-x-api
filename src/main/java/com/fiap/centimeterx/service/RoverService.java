@@ -15,6 +15,7 @@ import com.fiap.centimeterx.infra.errors.exceptions.ResourceNotFoundException;
 import com.fiap.centimeterx.infra.geo.GeoUtils;
 import com.fiap.centimeterx.infra.responses.PageResponse;
 import com.fiap.centimeterx.repositories.CorrectionSessionRepository;
+import com.fiap.centimeterx.repositories.OccurrenceRepository;
 import com.fiap.centimeterx.repositories.RoverRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,7 @@ public class RoverService {
 
     private final RoverRepository roverRepository;
     private final CorrectionSessionRepository sessionRepository;
+    private final OccurrenceRepository occurrenceRepository;
     private final BaseStationService baseStationService;
     private final AuditService auditService;
 
@@ -83,6 +85,8 @@ public class RoverService {
     @Transactional
     public void delete(UUID id, User owner) {
         Rover rover = getOwnedEntity(id, owner);
+        occurrenceRepository.deleteByRover(rover);
+        sessionRepository.deleteByRover(rover);
         roverRepository.delete(rover);
         auditService.record("ROVER_DELETED", owner.getId(), "ROVER", id.toString(), "Rover removido");
     }
@@ -136,6 +140,8 @@ public class RoverService {
                 .status(rover.getStatus())
                 .baseStation(stationRef)
                 .lastAccuracyCm(last == null ? null : last.getHorizontalAccuracyCm())
+                .latitude(last == null ? null : last.getRoverLatitude())
+                .longitude(last == null ? null : last.getRoverLongitude())
                 .createdAt(rover.getCreatedAt())
                 .build();
     }

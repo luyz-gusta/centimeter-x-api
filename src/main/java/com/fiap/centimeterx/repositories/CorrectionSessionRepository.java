@@ -51,4 +51,6 @@ public interface CorrectionSessionRepository extends JpaRepository<CorrectionSes
                                    @Param("from") OffsetDateTime from,
                                    @Param("to") OffsetDateTime to,
                                    Pageable pageable);
+
+    void deleteByRover(Rover rover);
 }

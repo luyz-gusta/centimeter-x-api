@@ -2,6 +2,7 @@ package com.fiap.centimeterx.repositories;
 
 import com.fiap.centimeterx.domain.entities.Occurrence;
 import com.fiap.centimeterx.domain.entities.OccurrenceType;
+import com.fiap.centimeterx.domain.entities.Rover;
 import com.fiap.centimeterx.domain.entities.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,4 +33,6 @@ public interface OccurrenceRepository extends JpaRepository<Occurrence, UUID> {
                             Pageable pageable);
 
     long countByRover_OwnerAndCreatedAtAfter(User owner, OffsetDateTime since);
+
+    void deleteByRover(Rover rover);
 }
