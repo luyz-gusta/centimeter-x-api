@@ -224,7 +224,6 @@ Modelo de ameaças (STRIDE), mapeamento OWASP Top 10 e os pilares do briefing de
 - [`docs/banco-de-dados/`](docs/banco-de-dados/) — descrição, modelagem, dicionário e `schema.sql`.
 - [`docs/threat-model.md`](docs/threat-model.md) — STRIDE + OWASP + governança (LGPD/ISO 27001).
 - [`docs/plano-implementacao.md`](docs/plano-implementacao.md) — fases e critérios de aceite.
-- [`CHANGELOG.md`](CHANGELOG.md) — histórico de mudanças.
 
 ## Equipe
 
